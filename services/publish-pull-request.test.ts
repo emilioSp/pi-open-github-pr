@@ -18,24 +18,7 @@ describe('publish pull request', () => {
       description: {
         problem: ['The guide is incomplete.'],
         solution: ['The guide is updated.'],
-        prType: 'docs',
-        scope: ['core'],
-        breakingChanges: {
-          hasBreakingChanges: false,
-          description: 'None',
-        },
-        modifiedComponents: [],
-        environmentVariables: {
-          added: [],
-          modified: [],
-          removed: [],
-        },
-        agentInstructions: {
-          reviewFocus: 'Review the guide wording.',
-          dependenciesChanged: false,
-          dbMigrationRequired: false,
-          postMergeActions: [],
-        },
+        verification: ['Follow the updated guide.'],
       },
     });
 
@@ -50,24 +33,7 @@ describe('publish pull request', () => {
       description: {
         problem: ['## Extra section'],
         solution: ['The guide is updated.'],
-        prType: 'chore',
-        scope: ['core'],
-        breakingChanges: {
-          hasBreakingChanges: false,
-          description: 'None',
-        },
-        modifiedComponents: [],
-        environmentVariables: {
-          added: [],
-          modified: [],
-          removed: [],
-        },
-        agentInstructions: {
-          reviewFocus: 'Review the guide wording.',
-          dependenciesChanged: false,
-          dbMigrationRequired: false,
-          postMergeActions: [],
-        },
+        verification: ['Follow the updated guide.'],
       },
     });
 

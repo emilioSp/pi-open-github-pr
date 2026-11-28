@@ -30,42 +30,10 @@ export const PUBLISH_PULL_REQUEST_STATUS = {
 export type PublishPullRequestStatus =
   (typeof PUBLISH_PULL_REQUEST_STATUS)[keyof typeof PUBLISH_PULL_REQUEST_STATUS];
 
-export const PULL_REQUEST_TYPES = {
-  BUGFIX: 'bugfix',
-  FEATURE: 'feature',
-  REFACTOR: 'refactor',
-  DOCS: 'docs',
-  CHORE: 'chore',
-  PERFORMANCE: 'performance',
-} as const;
-
-export type ModifiedComponent = {
-  name: string;
-  files: readonly string[];
-  natureOfChange: string;
-};
-
 export type PullRequestDescription = {
   problem: readonly string[];
   solution: readonly string[];
-  prType: string;
-  scope: readonly string[];
-  breakingChanges: {
-    hasBreakingChanges: boolean;
-    description: string;
-  };
-  modifiedComponents: readonly ModifiedComponent[];
-  environmentVariables: {
-    added: readonly string[];
-    modified: readonly string[];
-    removed: readonly string[];
-  };
-  agentInstructions: {
-    reviewFocus: string;
-    dependenciesChanged: boolean;
-    dbMigrationRequired: boolean;
-    postMergeActions: readonly string[];
-  };
+  verification: readonly string[];
 };
 
 export type PublishPullRequestInput = {
@@ -191,135 +159,13 @@ function assertValidBulletItems(
   }
 }
 
-type AssertStringListInput = {
-  field: string;
-  items: readonly string[];
-  requireItems?: boolean;
-};
-
-function assertSingleLine(field: string, value: string): void {
-  if (!value.trim() || value !== value.trim()) {
-    throw new Error(`${field} must contain non-empty plain text.`);
-  }
-
-  if (value.includes('\n') || value.includes('\r')) {
-    throw new Error(`${field} must contain a single line.`);
-  }
-}
-
-function assertAllowedValue(
-  field: string,
-  value: string,
-  allowedValues: readonly string[],
-): void {
-  if (!allowedValues.includes(value)) {
-    throw new Error(`${field} contains an unsupported value: ${value}.`);
-  }
-}
-
-function assertValidStringList({
-  field,
-  items,
-  requireItems = false,
-}: AssertStringListInput): void {
-  if (requireItems && items.length === 0) {
-    throw new Error(`${field} must contain at least one item.`);
-  }
-
-  for (const item of items) {
-    assertSingleLine(field, item);
-  }
-}
-
-const quoteYamlString = (value: string): string =>
-  JSON.stringify(value) ?? '""';
-
 const formatMarkdownBullets = (items: readonly string[]): string =>
   items.map((item) => `- ${item}`).join('\n');
-
-type FormatYamlListInput = {
-  items: readonly string[];
-  indent: string;
-};
-
-const formatYamlListItems = ({ items, indent }: FormatYamlListInput): string =>
-  items.length
-    ? items.map((item) => `${indent}- ${quoteYamlString(item)}`).join('\n')
-    : `${indent}[]`;
-
-const formatYamlList = ({ items, indent }: FormatYamlListInput): string =>
-  items.length ? `\n${formatYamlListItems({ items, indent })}` : ' []';
-
-const formatModifiedComponents = (
-  components: readonly ModifiedComponent[],
-): string => {
-  if (components.length === 0) {
-    return ' []';
-  }
-
-  return `\n${components
-    .map((component) =>
-      [
-        `  - name: ${quoteYamlString(component.name)}`,
-        '    files:',
-        formatYamlListItems({ items: component.files, indent: '      ' }),
-        `    nature_of_change: ${quoteYamlString(component.natureOfChange)}`,
-      ].join('\n'),
-    )
-    .join('\n')}`;
-};
 
 function assertValidDescription(description: PullRequestDescription): void {
   assertValidBulletItems('Problem', description.problem);
   assertValidBulletItems('Solution', description.solution);
-  assertAllowedValue(
-    'pr_type',
-    description.prType,
-    Object.values(PULL_REQUEST_TYPES),
-  );
-  assertValidStringList({
-    field: 'scope',
-    items: description.scope,
-    requireItems: true,
-  });
-  assertSingleLine(
-    'breaking_changes.description',
-    description.breakingChanges.description,
-  );
-
-  for (const component of description.modifiedComponents) {
-    assertSingleLine('modified_components.name', component.name);
-    assertValidStringList({
-      field: 'modified_components.files',
-      items: component.files,
-      requireItems: true,
-    });
-    assertSingleLine(
-      'modified_components.nature_of_change',
-      component.natureOfChange,
-    );
-  }
-
-  assertValidStringList({
-    field: 'environment_variables.added',
-    items: description.environmentVariables.added,
-  });
-  assertValidStringList({
-    field: 'environment_variables.modified',
-    items: description.environmentVariables.modified,
-  });
-  assertValidStringList({
-    field: 'environment_variables.removed',
-    items: description.environmentVariables.removed,
-  });
-  assertSingleLine(
-    'agent_instructions.review_focus',
-    description.agentInstructions.reviewFocus,
-  );
-  assertValidStringList({
-    field: 'agent_instructions.post_merge_actions',
-    items: description.agentInstructions.postMergeActions,
-  });
+  assertValidBulletItems('What to verify', description.verification);
 }
 
 const buildPullRequestBody = async ({
@@ -330,43 +176,7 @@ const buildPullRequestBody = async ({
   const replacements = {
     problem: formatMarkdownBullets(description.problem),
     solution: formatMarkdownBullets(description.solution),
-    pr_type: description.prType,
-    scope: formatYamlList({
-      items: description.scope,
-      indent: '  ',
-    }),
-    has_breaking_changes: String(
-      description.breakingChanges.hasBreakingChanges,
-    ),
-    breaking_changes_description: quoteYamlString(
-      description.breakingChanges.description,
-    ),
-    modified_components: formatModifiedComponents(
-      description.modifiedComponents,
-    ),
-    environment_variables_added: formatYamlList({
-      items: description.environmentVariables.added,
-      indent: '    ',
-    }),
-    environment_variables_modified: formatYamlList({
-      items: description.environmentVariables.modified,
-      indent: '    ',
-    }),
-    environment_variables_removed: formatYamlList({
-      items: description.environmentVariables.removed,
-      indent: '    ',
-    }),
-    review_focus: quoteYamlString(description.agentInstructions.reviewFocus),
-    dependencies_changed: String(
-      description.agentInstructions.dependenciesChanged,
-    ),
-    db_migration_required: String(
-      description.agentInstructions.dbMigrationRequired,
-    ),
-    post_merge_actions: formatYamlList({
-      items: description.agentInstructions.postMergeActions,
-      indent: '    ',
-    }),
+    verification: formatMarkdownBullets(description.verification),
   };
 
   const renderedTemplate = Object.entries(replacements).reduce(

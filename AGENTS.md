@@ -86,5 +86,4 @@ Bear in mind: the root `README.md` is not a changelog. Document stable user and 
 
 The repository history and task state are maintained in GitHub PRs. Rebuild task context before executing work:
 
-1. Run `gh pr view --json body` to retrieve the PR description.
-2. Extract and parse the YAML payload under the `Agents read here` section to read prior changes, task history, and instructions.
+Read the relevant PR description with `gh pr view --json body` for the problem, solution, and behavior to verify.

@@ -47,40 +47,13 @@ export const definePublishPullRequestTool = () =>
           minItems: 1,
         }),
         solution: Type.Array(Type.String(), {
-          description: 'Solution section bullet text.',
-          minItems: 1,
-        }),
-        pr_type: Type.String({
           description:
-            'PR type: bugfix, feature, refactor, docs, chore, or performance.',
-        }),
-        scope: Type.Array(Type.String(), {
-          description: 'Free-form scope labels.',
+            'Describe the change and any important compatibility or operational effects.',
           minItems: 1,
         }),
-        breaking_changes: Type.Object({
-          has_breaking_changes: Type.Boolean(),
-          description: Type.String({
-            description: 'Migration or compatibility notes, or None.',
-          }),
-        }),
-        modified_components: Type.Array(
-          Type.Object({
-            name: Type.String(),
-            files: Type.Array(Type.String(), { minItems: 1 }),
-            nature_of_change: Type.String(),
-          }),
-        ),
-        environment_variables: Type.Object({
-          added: Type.Array(Type.String()),
-          modified: Type.Array(Type.String()),
-          removed: Type.Array(Type.String()),
-        }),
-        agent_instructions: Type.Object({
-          review_focus: Type.String(),
-          dependencies_changed: Type.Boolean(),
-          db_migration_required: Type.Boolean(),
-          post_merge_actions: Type.Array(Type.String()),
+        verification: Type.Array(Type.String(), {
+          description: 'Concrete behavior the reviewer should verify.',
+          minItems: 1,
         }),
       }),
     }),
@@ -102,38 +75,7 @@ export const definePublishPullRequestTool = () =>
       const result = await publishPullRequest({
         cwd: ctx.cwd,
         title: params.title,
-        description: {
-          problem: params.description.problem,
-          solution: params.description.solution,
-          prType: params.description.pr_type,
-          scope: params.description.scope,
-          breakingChanges: {
-            hasBreakingChanges:
-              params.description.breaking_changes.has_breaking_changes,
-            description: params.description.breaking_changes.description,
-          },
-          modifiedComponents: params.description.modified_components.map(
-            (component) => ({
-              name: component.name,
-              files: component.files,
-              natureOfChange: component.nature_of_change,
-            }),
-          ),
-          environmentVariables: {
-            added: params.description.environment_variables.added,
-            modified: params.description.environment_variables.modified,
-            removed: params.description.environment_variables.removed,
-          },
-          agentInstructions: {
-            reviewFocus: params.description.agent_instructions.review_focus,
-            dependenciesChanged:
-              params.description.agent_instructions.dependencies_changed,
-            dbMigrationRequired:
-              params.description.agent_instructions.db_migration_required,
-            postMergeActions:
-              params.description.agent_instructions.post_merge_actions,
-          },
-        },
+        description: params.description,
       });
 
       return {
