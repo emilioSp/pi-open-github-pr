@@ -18,7 +18,6 @@ describe('publish pull request', () => {
       description: {
         problem: ['The guide is incomplete.'],
         solution: ['The guide is updated.'],
-        verification: ['Follow the updated guide.'],
       },
     });
 
@@ -33,7 +32,6 @@ describe('publish pull request', () => {
       description: {
         problem: ['## Extra section'],
         solution: ['The guide is updated.'],
-        verification: ['Follow the updated guide.'],
       },
     });
 

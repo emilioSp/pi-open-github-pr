@@ -5,7 +5,3 @@
 ## Solution
 
 {{solution}}
-
-## What to verify
-
-{{verification}}

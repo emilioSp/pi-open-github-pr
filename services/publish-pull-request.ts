@@ -33,7 +33,6 @@ export type PublishPullRequestStatus =
 export type PullRequestDescription = {
   problem: readonly string[];
   solution: readonly string[];
-  verification: readonly string[];
 };
 
 export type PublishPullRequestInput = {
@@ -165,7 +164,6 @@ const formatMarkdownBullets = (items: readonly string[]): string =>
 function assertValidDescription(description: PullRequestDescription): void {
   assertValidBulletItems('Problem', description.problem);
   assertValidBulletItems('Solution', description.solution);
-  assertValidBulletItems('What to verify', description.verification);
 }
 
 const buildPullRequestBody = async ({
@@ -176,7 +174,6 @@ const buildPullRequestBody = async ({
   const replacements = {
     problem: formatMarkdownBullets(description.problem),
     solution: formatMarkdownBullets(description.solution),
-    verification: formatMarkdownBullets(description.verification),
   };
 
   const renderedTemplate = Object.entries(replacements).reduce(

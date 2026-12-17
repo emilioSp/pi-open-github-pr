@@ -51,10 +51,6 @@ export const definePublishPullRequestTool = () =>
             'Describe the change and any important compatibility or operational effects.',
           minItems: 1,
         }),
-        verification: Type.Array(Type.String(), {
-          description: 'Concrete behavior the reviewer should verify.',
-          minItems: 1,
-        }),
       }),
     }),
     executionMode: 'sequential',
